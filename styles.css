@@ -215,11 +215,26 @@ textarea {
 
 .paper-page {
   width: 794px;
-  min-height: 1050px;
+  min-height: 1123px;
   background-color: #fffdf7;
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
   padding: 56px 56px 56px 76px;
   position: relative;
+}
+
+.paper-page.size-a4 {
+  width: 794px;
+  min-height: 1123px;
+}
+
+.paper-page.size-letter {
+  width: 816px;
+  min-height: 1056px;
+}
+
+.paper-page.size-auto {
+  width: 794px;
+  min-height: 600px;
 }
 
 .paper-page.ruled {

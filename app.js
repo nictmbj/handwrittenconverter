@@ -40,6 +40,7 @@ const fileNameEl = document.getElementById("fileName");
 const fontSelect = document.getElementById("fontSelect");
 const fontHint = document.getElementById("fontHint");
 const paperStyle = document.getElementById("paperStyle");
+const pageSize = document.getElementById("pageSize");
 const inkColor = document.getElementById("inkColor");
 const fontSize = document.getElementById("fontSize");
 const fontSizeVal = document.getElementById("fontSizeVal");
@@ -57,7 +58,7 @@ function updatePreview() {
   handwrittenOutput.style.fontFamily = selected.family;
   fontHint.textContent = selected.note;
 
-  paperPage.className = `paper-page ${paperStyle.value}`;
+  paperPage.className = `paper-page ${paperStyle.value} size-${pageSize.value}`;
   handwrittenOutput.style.color = inkColor.value;
   handwrittenOutput.style.fontSize = `${fontSize.value}px`;
   handwrittenOutput.style.lineHeight = lineHeight.value;
@@ -119,7 +120,7 @@ dropZone.addEventListener("drop", (e) => {
   handleFile(e.dataTransfer.files[0]);
 });
 
-[fontSelect, paperStyle, inkColor, fontSize, lineHeight, textEditor].forEach((el) => {
+[fontSelect, paperStyle, pageSize, inkColor, fontSize, lineHeight, textEditor].forEach((el) => {
   el.addEventListener("input", updatePreview);
   el.addEventListener("change", updatePreview);
 });
@@ -146,13 +147,28 @@ downloadPdfBtn.addEventListener("click", async () => {
     const canvas = await html2canvas(paperPage, { scale: 2, useCORS: true });
     const imgData = canvas.toDataURL("image/png");
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "px",
-      format: [canvas.width / 2, canvas.height / 2]
-    });
-    pdf.addImage(imgData, "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
-    pdf.save("handwritten-document.pdf");
+    const size = pageSize.value;
+    let pdf;
+
+    if (size === "a4") {
+      pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = (canvas.height * pdfW) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
+    } else if (size === "letter") {
+      pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "letter" });
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = (canvas.height * pdfW) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
+    } else {
+      pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "px",
+        format: [canvas.width / 2, canvas.height / 2]
+      });
+      pdf.addImage(imgData, "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
+    }
+    pdf.save(`handwritten-document-${size}.pdf`);
   } finally {
     downloadPdfBtn.disabled = false;
     downloadPdfBtn.textContent = "Download PDF";
