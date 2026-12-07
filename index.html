@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word to Handwriting Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@300;400&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Reenie+Beanie&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mammoth.js for client-side .docx parsing -->
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <!-- html2canvas & jsPDF for PNG/PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Word to Handwriting</h1>
+      <p>Upload a <code>.docx</code> document, pick a natural handwriting font, preview on paper, and download.</p>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <aside class="controls-panel">
+      <section class="control-group">
+        <label class="section-label" for="fileInput">1. Upload Word Document (.docx)</label>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".docx,.txt" hidden />
+          <p class="drop-title">Drop your <strong>.docx</strong> file here</p>
+          <p class="drop-sub">or <button type="button" id="browseBtn" class="link-btn">browse files</button></p>
+          <p id="fileName" class="file-name"></p>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <label class="section-label" for="fontSelect">2. Choose Handwriting Font</label>
+        <select id="fontSelect">
+          <optgroup label="Best Overall Matches (Everyday Pen)">
+            <option value="journal">Journal — Natural, slightly slanted casual penmanship</option>
+            <option value="gunny">Gunny Handwriting — Realistic everyday ballpoint-pen</option>
+            <option value="jenna">Jenna Sue — Thin, slightly uneven, authentic</option>
+            <option value="handtest">Hand Test — Casual, slightly rushed natural writing</option>
+          </optgroup>
+          <optgroup label="Other Natural Options">
+            <option value="angelina">Angelina — Natural, flowing print/cursive mix</option>
+            <option value="daniel">Daniel — Realistic, slightly messy print</option>
+            <option value="hannah">Hannahs Messy Handwriting — Casual note-taking style</option>
+            <option value="talking">Talking to the Moon — Neat, natural everyday writing</option>
+          </optgroup>
+        </select>
+        <p id="fontHint" class="hint-text"></p>
+      </section>
+
+      <section class="control-group">
+        <span class="section-label">3. Paper &amp; Ink Settings</span>
+        <div class="control-row">
+          <label for="paperStyle">Paper</label>
+          <select id="paperStyle">
+            <option value="ruled">Ruled Notebook</option>
+            <option value="grid">Grid Paper</option>
+            <option value="plain">Plain White</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="inkColor">Ink Color</label>
+          <select id="inkColor">
+            <option value="#1a237e">Blue Ballpoint</option>
+            <option value="#1f2937">Black Pen</option>
+            <option value="#14532d">Dark Green</option>
+            <option value="#7f1d1d">Red Pen</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="fontSize">Font Size: <span id="fontSizeVal">24</span>px</label>
+          <input type="range" id="fontSize" min="16" max="38" value="24" />
+        </div>
+
+        <div class="control-row">
+          <label for="lineHeight">Line Spacing: <span id="lineHeightVal">1.6</span></label>
+          <input type="range" id="lineHeight" min="1.2" max="2.2" step="0.1" value="1.6" />
+        </div>
+      </section>
+
+      <section class="control-group">
+        <label class="section-label" for="textEditor">4. Edit Text (Optional)</label>
+        <textarea id="textEditor" rows="6" placeholder="Your document text will appear here. You can also type or paste directly..."></textarea>
+      </section>
+
+      <section class="control-group actions">
+        <button type="button" id="downloadPngBtn" class="btn primary">Download PNG</button>
+        <button type="button" id="downloadPdfBtn" class="btn secondary">Download PDF</button>
+      </section>
+    </aside>
+
+    <section class="preview-panel">
+      <div class="preview-header">
+        <span>Live Paper Preview</span>
+        <span id="wordCount" class="word-count">0 words</span>
+      </div>
+      <div class="paper-wrapper">
+        <div id="paperPage" class="paper-page ruled">
+          <div id="handwrittenOutput" class="handwritten-output">
+            Upload a Word (.docx) document or type in the editor to see your handwritten preview here.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
