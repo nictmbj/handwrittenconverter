@@ -150,16 +150,24 @@ downloadPdfBtn.addEventListener("click", async () => {
     const size = pageSize.value;
     let pdf;
 
-    if (size === "a4") {
-      pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    if (size === "a4" || size === "letter") {
+      pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: size });
       const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = (canvas.height * pdfW) / canvas.width;
-      pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
-    } else if (size === "letter") {
-      pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "letter" });
-      const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = (canvas.height * pdfW) / canvas.width;
-      pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
+      const pdfH = pdf.internal.pageSize.getHeight();
+      const imgH = (canvas.height * pdfW) / canvas.width;
+
+      let heightLeft = imgH;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 0, position, pdfW, imgH);
+      heightLeft -= pdfH;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgH;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, pdfW, imgH);
+        heightLeft -= pdfH;
+      }
     } else {
       pdf = new jsPDF({
         orientation: "portrait",
