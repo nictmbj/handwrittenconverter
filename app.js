@@ -1,4 +1,9 @@
 const FONT_MAP = {
+  jaga: {
+    family: "'Jaga Font', 'Patrick Hand', 'Indie Flower', cursive",
+    note: "Jaga Font: Compact, crisp ballpoint-pen note-taking print.",
+    letterSpacing: "0.3px"
+  },
   journal: {
     family: "'Journal', 'Caveat', cursive",
     note: "Best Overall: Very natural, slightly slanted casual penmanship."
@@ -56,6 +61,7 @@ const downloadPdfBtn = document.getElementById("downloadPdfBtn");
 function updatePreview() {
   const selected = FONT_MAP[fontSelect.value];
   handwrittenOutput.style.fontFamily = selected.family;
+  handwrittenOutput.style.letterSpacing = selected.letterSpacing || "normal";
   fontHint.textContent = selected.note;
 
   paperPage.className = `paper-page ${paperStyle.value} size-${pageSize.value}`;
